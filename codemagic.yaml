@@ -21,6 +21,9 @@ workflows:
     artifacts:
       - ios/App/build/DARB_Unsigned.ipa
     publishing:
-      github:
-        release_name: Darb v1.0
-        prerelease: true
+      email:
+        recipients:
+          - your-email@gmail.com
+        notify:
+          success: true
+          failure: false
