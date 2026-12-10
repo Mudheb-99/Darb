@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DARB | درب" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <title>DARB | نظام درب اللوجستي</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --green: #22c55e; --orange: #f59e0b; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Arabic', 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-top: env(safe-area-inset-top); padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+    header { background: linear-gradient(135deg, #0f172a, #1e3a8a); padding: 16px; position: sticky; top: 0; z-index: 20; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 18px; }
+    .badge { background: rgba(56,189,248,0.15); color: var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .container { padding: 14px; max-width: 720px; margin: auto; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--card); border: 1px solid #334155; border-radius: 14px; padding: 12px; }
+    .kpi small { color: var(--muted); display: block; font-size: 11px; margin-bottom: 4px; }
+    .kpi strong { font-size: 20px; }
+    .kpi.income strong { color: var(--green); }
+    .kpi.cod { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.08); }
+    .kpi.cod strong { color: var(--orange); }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 12px; font-size: 15px; color: var(--accent); }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+    input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    button { width: 100%; padding: 13px; border: none; border-radius: 11px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 10px; }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-orange { background: var(--orange); color: #451a03; }
+    .item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 13px; }
+    .item-top { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 4px; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0b1120; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); z-index: 30; }
+    nav button { background: none; color: var(--muted); margin: 0; padding: 6px; font-size: 12px; border-radius: 0; }
+    nav button.active { color: var(--accent); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚚 DARB | درب اللوجستي</h1>
+    <span class="badge" id="feeBadge">25 AED / طلب</span>
+  </header>
+
+  <div class="container">
+    <div id="tab-owner">
+      <div class="grid">
+        <div class="kpi"><small>إجمالي المستلم</small><strong id="kRec">0</strong></div>
+        <div class="kpi"><small>المُسلّم بنجاح</small><strong id="kDel">0</strong></div>
+        <div class="kpi income"><small>دخل التوصيل الفعلي (AED)</small><strong id="kInc">0.00</strong></div>
+        <div class="kpi cod"><small>كاش للمورد (يُرجع للمورد)</small><strong id="kCod">0.00</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>➕ تسجيل حركة طلبات يومية</h2>
+        <div class="row2">
+          <div><label>التاريخ</label><input type="date" id="inDate" /></div>
+          <div><label>المندوب / السائق</label><select id="inDriver"></select></div>
+        </div>
+        <div class="row3">
+          <div><label>استلمنا</label><input type="number" id="inRec" value="0" min="0" /></div>
+          <div><label>تم تسليمه</label><input type="number" id="inDel" value="0" min="0" /></div>
+          <div><label>رجع</label><input type="number" id="inRet" value="0" min="0" /></div>
+        </div>
+        <div class="row2">
+          <div><label>عدد طلبات الكاش</label><input type="number" id="inCodCnt" value="0" min="0" /></div>
+          <div><label>مبلغ الكاش للمورد (AED)</label><input type="number" id="inCodAmt" value="0" min="0" step="0.01" /></div>
+        </div>
+        <button class="btn-primary" onclick="addLog()">حفظ العملية اليومية</button>
+      </div>
+
+      <div class="card">
+        <h2>📋 السجل اليومي</h2>
+        <div id="logList"></div>
+        <button class="btn-green" onclick="exportCSV()">📥 تصدير CSV لربطه بالشيت</button>
+      </div>
+    </div>
+
+    <div id="tab-drivers" class="hidden">
+      <div class="card">
+        <h2>🧑‍✈️ المناديب والسائقين (3 أساسيين + قابل للإضافة)</h2>
+        <div id="driverList"></div>
+        <div class="row2" style="margin-top:10px;">
+          <input type="text" id="newDriverName" placeholder="اسم مندوب جديد..." />
+          <button class="btn-primary" style="margin-top:0;" onclick="addDriver()">إضافة مندوب</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>⚙️ سعر التوصيل للطلب المُسلّم (AED)</h2>
+        <input type="number" id="feeInput" value="25" onchange="updateFee()" />
+      </div>
+    </div>
+
+    <div id="tab-cod" class="hidden">
+      <div class="card">
+        <h2>💰 تسوية كاش الموردين (لا يُحسب ضمن الدخل)</h2>
+        <p style="font-size:12px;color:var(--muted);">إجمالي الكاش المحصّل من العملاء والذي يجب إرجاعه للموردين.</p>
+        <div class="kpi cod" style="margin-bottom:10px;"><small>إجمالي الكاش المستحق للموردين (AED)</small><strong id="kCod2">0.00</strong></div>
+        <button class="btn-orange" onclick="settleCod()">تأكيد تسليم الكاش للمورد وتصفير العهدة</button>
+      </div>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active" id="nav-owner" onclick="switchTab('owner')">📊 لوحة المالك</button>
+    <button id="nav-drivers" onclick="switchTab('drivers')">🚚 المناديب</button>
+    <button id="nav-cod" onclick="switchTab('cod')">💵 كاش المورد</button>
+  </nav>
+
+  <script>
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+    const state = JSON.parse(localStorage.getItem('darb_app_v1') || 'null') || {
+      fee: 25,
+      drivers: ['مندوب 1', 'مندوب 2', 'مندوب 3'],
+      logs: [{ date: '2026-12-10', driver: 'مندوب 1', rec: 300, del: 250, ret: 50, codCnt: 20, codAmt: 700, settled: false }]
+    };
+    document.getElementById('inDate').value = new Date().toISOString().slice(0,10);
+
+    function save() { localStorage.setItem('darb_app_v1', JSON.stringify(state)); render(); }
+    function switchTab(t) {
+      ['owner','drivers','cod'].forEach(x => {
+        document.getElementById('tab-'+x).classList.toggle('hidden', x !== t);
+        document.getElementById('nav-'+x).classList.toggle('active', x === t);
+      });
+    }
+    function updateFee() { state.fee = Number(document.getElementById('feeInput').value) || 25; save(); }
+    function addDriver() {
+      const name = document.getElementById('newDriverName').value.trim();
+      if (!name) return;
+      state.drivers.push(name);
+      document.getElementById('newDriverName').value = '';
+      save();
+    }
+    function addLog() {
+      state.logs.unshift({
+        date: document.getElementById('inDate').value,
+        driver: document.getElementById('inDriver').value,
+        rec: Number(document.getElementById('inRec').value) || 0,
+        del: Number(document.getElementById('inDel').value) || 0,
+        ret: Number(document.getElementById('inRet').value) || 0,
+        codCnt: Number(document.getElementById('inCodCnt').value) || 0,
+        codAmt: Number(document.getElementById('inCodAmt').value) || 0,
+        settled: false
+      });
+      save();
+    }
+    function settleCod() { state.logs.forEach(l => l.settled = true); save(); }
+    function exportCSV() {
+      const rows = [['التاريخ','المندوب','استلمنا','تم تسليمه','رجع','طلبات كاش','كاش للمورد (AED)','دخل التوصيل (AED)','طلبات أونلاين']];
+      state.logs.forEach(l => rows.push([l.date, l.driver, l.rec, l.del, l.ret, l.codCnt, l.codAmt, l.del * state.fee, Math.max(0, l.del - l.codCnt)]));
+      const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8;'}));
+      a.download = 'DARB_Daily_Orders.csv';
+      a.click();
+    }
+    function render() {
+      document.getElementById('feeBadge').textContent = state.fee + ' AED / طلب';
+      document.getElementById('feeInput').value = state.fee;
+      const sel = document.getElementById('inDriver');
+      sel.innerHTML = state.drivers.map(d => `<option value="${d}">${d}</option>`).join('');
+      let rec=0, del=0, cod=0;
+      state.logs.forEach(l => { rec += l.rec; del += l.del; if (!l.settled) cod += l.codAmt; });
+      document.getElementById('kRec').textContent = rec;
+      document.getElementById('kDel').textContent = del;
+      document.getElementById('kInc').textContent = (del * state.fee).toLocaleString('en-US', {minimumFractionDigits:2});
+      document.getElementById('kCod').textContent = cod.toLocaleString('en-US', {minimumFractionDigits:2});
+      document.getElementById('kCod2').textContent = cod.toLocaleString('en-US', {minimumFractionDigits:2});
+
+      document.getElementById('logList').innerHTML = state.logs.map(l => `
+        <div class="item">
+          <div class="item-top"><span>${l.date} • ${l.driver}</span><span style="color:var(--green)">+${(l.del*state.fee).toFixed(0)} AED</span></div>
+          <div>مستلم: ${l.rec} | مُسلّم: ${l.del} | راجع: ${l.ret} | كاش للمورد: ${l.codAmt} AED ${l.settled ? '✅ مُسدّد' : '⏳ عهدة'}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('driverList').innerHTML = state.drivers.map(d => {
+        const dLogs = state.logs.filter(l => l.driver === d);
+        const dDel = dLogs.reduce((s,x)=>s+x.del,0);
+        const dCod = dLogs.filter(x=>!x.settled).reduce((s,x)=>s+x.codAmt,0);
+        return `<div class="item"><div class="item-top"><span>${d}</span><span>مُسلّم: ${dDel} | عهدة كاش: ${dCod} AED</span></div></div>`;
+      }).join('');
+    }
+    render();
+  </script>
+</body>
+</html>
