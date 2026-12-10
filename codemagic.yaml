@@ -20,3 +20,7 @@ workflows:
           cd build && zip -r DARB_Unsigned.ipa Payload
     artifacts:
       - ios/App/build/DARB_Unsigned.ipa
+    publishing:
+      github:
+        release_name: Darb v1.0
+        prerelease: true
