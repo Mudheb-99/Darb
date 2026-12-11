@@ -27,3 +27,5 @@ workflows:
         notify:
           success: true
           failure: false
+        attachments:
+          - DARB_Unsigned.ipa
