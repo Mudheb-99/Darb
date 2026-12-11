@@ -14,24 +14,11 @@ workflows:
       - name: Build Unsigned IPA
         script: |
           cd ios/App
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR=build/Release-iphoneos build CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=15.0
           mkdir -p build/Payload
-          cp -r build/Release-iphoneos/App.app build/Payload/
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR="$PWD/build/Payload" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
           cd build && zip -r ../../../DARB_Unsigned.ipa Payload
       - name: Upload Direct Link
         script: |
-          echo "=== LINK 1 (BASHUPLOAD) ==="
-          curl -s -L -T DARB_Unsigned.ipa https://bashupload.com/DARB_Unsigned.ipa
-          echo ""
-          echo "=== LINK 2 (0X0.ST) ==="
-          curl -s -L -F "file=@DARB_Unsigned.ipa" https://0x0.st
-          echo "========================="
+          curl -F "file=@DARB_Unsigned.ipa" https://temp.sh/upload || true
     artifacts:
       - DARB_Unsigned.ipa
-    publishing:
-      email:
-        recipients:
-          - Y2009974@gmail.com
-        notify:
-          success: true
-          failure: false
