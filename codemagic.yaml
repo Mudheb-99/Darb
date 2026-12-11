@@ -14,17 +14,18 @@ workflows:
       - name: Build Unsigned IPA
         script: |
           cd ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR=build/Release-iphoneos build CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=15.0
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR=build/Release-iphoneos build CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=15.0
           mkdir -p build/Payload
           cp -r build/Release-iphoneos/App.app build/Payload/
           cd build && zip -r ../../../DARB_Unsigned.ipa Payload
-      - name: Push IPA to GitHub
+      - name: Upload Direct Link
         script: |
           ls -lh DARB_Unsigned.ipa
-          git config user.email "builder@codemagic.io"
-          git config user.name "Codemagic Builder"
-          git add DARB_Unsigned.ipa
-          git commit -m "Add built DARB_Unsigned.ipa"
-          git push origin HEAD:main
+          echo "=== PIXELDRAIN LINK ==="
+          curl -T DARB_Unsigned.ipa https://pixeldrain.com/api/file/DARB_Unsigned.ipa
+          echo ""
+          echo "=== FILE.IO LINK ==="
+          curl -F "file=@DARB_Unsigned.ipa" https://file.io
+          echo "======================"
     artifacts:
       - DARB_Unsigned.ipa
