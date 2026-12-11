@@ -14,18 +14,17 @@ workflows:
       - name: Build Unsigned IPA
         script: |
           cd ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath build/App.xcarchive archive CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=15.0
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR=build/Release-iphoneos build CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=15.0
           mkdir -p build/Payload
-          cp -r build/App.xcarchive/Products/Applications/App.app build/Payload/
-          cd build && zip -r DARB_Unsigned.ipa Payload
-      - name: Upload Direct Link
+          cp -r build/Release-iphoneos/App.app build/Payload/
+          cd build && zip -r ../../../DARB_Unsigned.ipa Payload
+      - name: Push IPA to GitHub
         script: |
-          ls -lh ios/App/build/DARB_Unsigned.ipa
-          echo "=== LINK 1 (CATBOX) ==="
-          curl -F "reqtype=fileupload" -F "fileToUpload=@ios/App/build/DARB_Unsigned.ipa" https://catbox.moe/user/api.php
-          echo ""
-          echo "=== LINK 2 (0X0) ==="
-          curl -F "file=@ios/App/build/DARB_Unsigned.ipa" https://0x0.st
-          echo "======================"
+          ls -lh DARB_Unsigned.ipa
+          git config user.email "builder@codemagic.io"
+          git config user.name "Codemagic Builder"
+          git add DARB_Unsigned.ipa
+          git commit -m "Add built DARB_Unsigned.ipa"
+          git push origin HEAD:main
     artifacts:
-      - ios/App/build/DARB_Unsigned.ipa
+      - DARB_Unsigned.ipa
