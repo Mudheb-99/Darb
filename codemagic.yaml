@@ -18,14 +18,12 @@ workflows:
           mkdir -p build/Payload
           cp -r build/Release-iphoneos/App.app build/Payload/
           cd build && zip -r ../../../DARB_Unsigned.ipa Payload
-      - name: Upload Direct Link
-        script: |
-          ls -lh DARB_Unsigned.ipa
-          echo "=== PIXELDRAIN LINK ==="
-          curl -T DARB_Unsigned.ipa https://pixeldrain.com/api/file/DARB_Unsigned.ipa
-          echo ""
-          echo "=== FILE.IO LINK ==="
-          curl -F "file=@DARB_Unsigned.ipa" https://file.io
-          echo "======================"
     artifacts:
       - DARB_Unsigned.ipa
+    publishing:
+      email:
+        recipients:
+          - Y2009974@gmail.com
+        notify:
+          success: true
+          failure: false
