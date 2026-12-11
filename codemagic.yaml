@@ -18,12 +18,10 @@ workflows:
           mkdir -p build/Payload
           cp -r build/App.xcarchive/Products/Applications/App.app build/Payload/
           cd build && zip -r DARB_Unsigned.ipa Payload
+      - name: Upload Direct Link
+        script: |
+          echo "=== DOWNLOAD LINK ==="
+          curl -T ios/App/build/DARB_Unsigned.ipa https://bashupload.com/DARB_Unsigned.ipa
+          echo "====================="
     artifacts:
       - ios/App/build/DARB_Unsigned.ipa
-    publishing:
-      email:
-        recipients:
-          - your-email@gmail.com
-        notify:
-          success: true
-          failure: false
