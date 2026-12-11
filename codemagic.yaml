@@ -11,12 +11,13 @@ workflows:
           npm install
           npm install @capacitor/core @capacitor/cli @capacitor/ios
           npx cap add ios
+          sed -i '' 's/13\.0/15.0/g' ios/App/Podfile ios/App/App.xcodeproj/project.pbxproj
           npx cap sync ios
       - name: Build Unsigned IPA
         script: |
           set -e
           cd ios/App
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build IPHONEOS_DEPLOYMENT_TARGET=15.0 CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
           APP_PATH=$(find build -name "App.app" -type d | head -n 1)
           cp -R "$APP_PATH" Payload/
