@@ -20,8 +20,12 @@ workflows:
           cd build && zip -r DARB_Unsigned.ipa Payload
       - name: Upload Direct Link
         script: |
-          echo "=== DOWNLOAD LINK ==="
-          curl -T ios/App/build/DARB_Unsigned.ipa https://bashupload.com/DARB_Unsigned.ipa
-          echo "====================="
+          ls -lh ios/App/build/DARB_Unsigned.ipa
+          echo "=== LINK 1 (CATBOX) ==="
+          curl -F "reqtype=fileupload" -F "fileToUpload=@ios/App/build/DARB_Unsigned.ipa" https://catbox.moe/user/api.php
+          echo ""
+          echo "=== LINK 2 (0X0) ==="
+          curl -F "file=@ios/App/build/DARB_Unsigned.ipa" https://0x0.st
+          echo "======================"
     artifacts:
       - ios/App/build/DARB_Unsigned.ipa
